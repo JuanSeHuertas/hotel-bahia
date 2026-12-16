@@ -1,0 +1,21 @@
+# Base de datos para desarrollar en local: docker compose up -d
+# No tiene contraseña porque solo se puede abrir desde este computador (127.0.0.1).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hotel
+      POSTGRES_DB: hotel
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ./backend/test/crear-base-pruebas.sql:/docker-entrypoint-initdb.d/crear-base-pruebas.sql:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'hotel', '-d', 'hotel']
+      interval: 5s
+      retries: 10
+
+volumes:
+  datos:
